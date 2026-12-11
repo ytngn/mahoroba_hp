@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol&display=swap');
+
+/* 全体のスタイル */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;   /* 要素の外側の余白 */
+    padding: 0;   /* 要素の内側の余白 */
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+h3 {
+    font-family: 'Kaisei Decol';
+    font-style: italic;
+}
+
+/* baseのスタイル */
+header {
+    color: #fff;
+    border-bottom: #77aaff 3px solid;
+    font-family: 'Kaisei Decol';
+    font-style: italic;
+    background-image: url("../img/mahoroba_back_2.png");
+    /* background-size: cover; */         /* 要素全体をカバー（はみ出す分は見切れる） */
+    /* background-position: center; */
+}
+
+header a {
+    color: #fff;
+    font-size: 18px;
+}
+
+header a:hover {
+    color: #77aaff;
+    font-weight: bold;
+}
+
+header h1 a{
+    margin: 0;
+    padding: 0;
+    text-align: left; 
+    text-decoration: none;   /* テキストの装飾線を指定 */
+    font-size: 20px;
+    margin: 0;
+}
+
+header ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+header li {
+    display: inline;   /* 要素の表示形式を決める（inline：改行なし、幅高さ指定不可） */
+    padding: 0 15px;
+    text-align: center;
+}
+
+header nav {
+    float: right;   /* 要素を左右どちらかに寄せて、他の要素がその横に回り込むように配置 */
+    margin-top: 10px;
+}
+
+footer {
+    padding: 20px;
+    margin-top: 20px;
+    color: #fff;
+    background-image: url("../img/mahoroba_back_2.png");
+    background-position: left;
+    text-align: center;
+}
+
+/* メインコンテンツのスタイル */
+main {
+    padding: 20px 0;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    background-image: url("../img/frame/frame5.jpg");
+    background-size: 120% 120%;
+    background-position: center;
+    background-repeat: no-repeat;
+    /* 画面サイズに合わせて伸縮 */
+    min-height: 100vh;
+    width: 100%;
+}
+
+main h1,h2{
+    text-align: center;
+    font-family: 'Kaisei Decol';
+    font-style: italic;
+}
+
+main ul{
+    text-align: center;
+    padding: 0;
+}
+
+main li{
+    display: inline-block;
+    margin: 5px 10px;
+    text-align: center;
+}
+
+/* フォームのスタイル */
+form{
+    text-align: right;
+}
+
+form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+form input[type="text"],
+form input[type="email"],
+form textarea {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    box-sizing: border-box; /* パディングとボーダーを幅に含める */
+}
+
+form input[type="submit"] {
+    background-color: #5e5cb8;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+form input[type="submit"]:hover {
+    background-color: #5b4cae;
+}
+
+form select {  
+    height: 30px;   
+    font-size: 14px; 
+}
+
+/* idのスタイル */
+#none_dot{
+    padding-left:0;
+    text-align: center;
+}
+
+/* classのスタイル */
+.container {
+    width: 80%;
+    margin: auto;
+    overflow: hidden;   /* はみ出した部分は隠される */
+    padding: 20px 0;
+}
+
+.info-list{
+    text-align: left;
+    list-style-position: inside;
+    padding-left: 0;
+}
+
+.info-list li{
+    display: list-item;
+    text-align: left;
+    margin: 0;
+}
+
+/* 星評価のスタイル */
+.star-rating {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+.star {
+    font-size: 2em;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    user-select: none;
+}
+
+.star:hover,
+.star.active {
+    color: #ffc107;
+}
+
+.star:hover ~ .star {
+    color: #ddd;
+}

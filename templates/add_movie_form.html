@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>映画の追加</h2>
+    <form action="/movies/new" method="post">
+        <label for="title">タイトル:</label><br>
+        <input type="text" id="title" name="title" required><br><br>
+
+        <label for="director">監督:</label><br>
+        <input type="text" id="director" name="director" required><br><br>
+
+        <label for="year">公開年:</label><br>
+        <input type="number" id="year" name="year" min="1888" max="2100" required><br><br>
+
+        <label for="genre">ジャンル:</label><br>
+        <input type="text" id="genre" name="genre" required><br><br>
+
+        <label for="synopsis">あらすじ:</label><br>
+        <textarea id="synopsis" name="synopsis" rows="5" required></textarea><br><br>
+
+        <input type="submit" value="追加">
+    </form>
+
+    <h2>映画の削除</h2>
+    <form action="/movies/delete" method="post">
+        <label for="movie_title">映画タイトル:</label><br>
+        <select id="movie_title" name="movie_title" required>
+            {% for movie in movies %}
+                <option value="{{ movie.title }}">{{ movie.title }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <input type="submit" value="削除">
+    </form>
+
+    {% if message %}
+        <p style="color: green;">{{ message }}</p>
+    {% endif %}
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>新しいお知らせを追加</h2>
+    
+    {% if error %}
+        <div style="color: red; margin-bottom: 20px; padding: 10px; background-color: #ffebee; border-radius: 4px;">
+            {{ error }}
+        </div>
+    {% endif %}
+    
+    {% if message %}
+        <div style="color: green; margin-bottom: 20px; padding: 10px; background-color: #e8f5e8; border-radius: 4px;">
+            {{ message }}
+        </div>
+    {% endif %}
+    
+    <form method="post" action="/news/new" style="max-width: 600px;">
+        <div style="margin-bottom: 15px;">
+            <label for="title">お知らせタイトル:</label><br>
+            <input type="text" name="title" id="title" required style="width: 100%; padding: 8px; margin-top: 5px;" placeholder="例：重要なお知らせ">
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label for="date">日付:</label><br>
+            <input type="text" name="date" id="date" required style="width: 100%; padding: 8px; margin-top: 5px;" placeholder="例：2024年3月15日">
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label for="content">お知らせ内容:</label><br>
+            <textarea name="content" id="content" rows="5" required style="width: 100%; padding: 8px; margin-top: 5px;" placeholder="お知らせの内容を入力してください..."></textarea>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <button type="submit" style="background-color: #5b4cae; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+                お知らせを追加
+            </button>
+        </div>
+    </form>
+    
+    <p><a href="/news">お知らせ一覧に戻る</a></p>
+{% endblock %}

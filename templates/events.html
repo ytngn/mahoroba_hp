@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>イベント情報</h2>
+    {% if events %}
+        <ul>
+            {% for event in events %}
+                <li>
+                    <h3>---------- {{ event.title }} ----------</h3>
+                    <p><strong>日時:</strong> {{ event.date }} <strong>場所:</strong> {{ event.place }}</p>
+                    <p>{{ event.description }}</p>
+                    {% if current_user %}
+                        <p><a href="/events/edit/{{ event.id }}">編集</a></p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>現在、開催予定のイベントはありません。</p>
+    {% endif %}
+    
+    {% if current_user %}
+            <p><a href="/events/new"">新しいイベントを追加</a></p>
+    {% endif %}
+{% endblock %}

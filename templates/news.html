@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>お知らせ</h2>
+    {% if news %}
+        {% for news_item in news %}
+            <div>
+                <p>・{{ news_item.date }} {{ news_item.title }}：{{ news_item.content }}</p>
+                {% if current_user %}
+                    <p><a href="/news/edit/{{ news_item.id }}">編集</a></p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>現在、お知らせはありません。</p>
+    {% endif %}
+    
+    {% if current_user %}
+            <p><a href="/news/new">新しいお知らせを追加</a></p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>{{ movie.title }}</h2>
+    <p><strong>監督:</strong> {{ movie.director }}</p>
+    <p><strong>公開年:</strong> {{ movie.year }}</p>
+    <p><strong>ジャンル:</strong> {{ movie.genre }}</p>
+    <p><strong>あらすじ:</strong> {{ movie.synopsis }} </p>
+    {% if reviews %}
+        <ul>
+            {% for review in reviews %}
+                {% if review.movie_id == movie.id %}
+                    <li>
+                        <div style="margin-bottom: 5px;">
+                            {% for i in range(5) %}
+                                {% if i < review.star %}
+                                    <span style="color: #ffc107; font-size: 1.2em;">★</span>
+                                {% else %}
+                                    <span style="color: #ddd; font-size: 1.2em;">★</span>
+                                {% endif %}
+                            {% endfor %}
+                            <span style="margin-left: 10px; font-weight: bold;">{{ review.user.username }}</span>
+                        </div>
+                        <p>{{ review.content }}</p>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <p>
+    {% if current_user and user_review %}
+        <a href="/review/{{ movie.id }}">レビューを編集</a>
+    {% elif current_user %}
+        <a href="/review/{{ movie.id }}">レビューを追加</a>
+    {% endif %}
+    <a href="/movies">映画リストに戻る</a>
+    </p>
+{% endblock %}

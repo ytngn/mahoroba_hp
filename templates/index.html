@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>東京工科大学 映画研究サークル<br>『mahoroba』</h1>
+
+    <h2>“映画を通じた深い交流と、新たな発見の共有”</h2>
+        <ul id="none_dot">
+            <strong>
+            <li>「好きな映画について熱く語りたい」</li>
+            <li>「新たな視点や解釈に触れたい」</li>
+            <li>「まだ見ぬ名作と出会いたい」</li>
+            <li>「映画の良さをもっと多くの人に伝えたい」</li>
+            </strong>
+        </ul>
+    <p>　そんな映画好き大歓迎！私たちは多種多様な映画を鑑賞し、得られた感動や考察を仲間と語り合うことで、映画の奥深い魅力を追求するサークルです。映画好きにとっての「理想郷（まほろば）」のような、温かく居心地の良いコミュニティとなることを目指しています。</p>
+    <p>→お問い合わせは<a href = /contact>こちら</a>から</p>
+    
+    <h3>最近の活動</h3>
+    <ul class = "info-list">
+        {% for event in events %} 
+        <li>{{ event.date }}: {{ event.title }} 開催</li>
+        {% endfor %}
+    </ul>
+    <p>詳細は<a href="/events">イベントページ</a>へ。主な活動内容は<a href="/activity">こちら</a>。</p>
+    <h3>各種SNS</h3>
+    <p>・Twitter：<a href="https://www.x.com/mahoroba_tut">@mahoroba_tut</a> ・Instagram: <a href="https://www.instagram.com/mahoroba.tut">@mahoroba.tut</a></p>
+{% endblock %}

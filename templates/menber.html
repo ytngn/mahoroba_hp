@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>メンバー専用ページ</h2>
+    <p>こんにちは、{{ username }}さん！</p>
+    <p>このページはサークルメンバーのみが閲覧できます。</p>
+
+    <ul class=info-list>
+        <li>メンバー限定のイベント情報</li>
+        <li>過去の映画鑑賞会の議事録</li>
+        <li><a href="movies/{movie_id}/review"></a>レビューの追加</li>
+        <li><a href="/movies/new">映画の追加/削除</a></li>
+    </ul>
+
+    <p><a href="/logout">ログアウト</a></p>
+{% endblock %}

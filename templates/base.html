@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta charset="UTF-8">
+        
+        <title>{{ title }} - mahoroba</title>
+        <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+        {% block extra_css %}{% endblock %}
+    </head>
+    <body>
+        <header>
+            <div class="container">
+                <h1><a href="/">- MAHOROBA -</a></h1>
+                <nav>
+                    <ul>
+                        <li><a href="/activity">Activity</a></li>
+                        <li><a href="/movies">Movies</a></li>
+                        <li><a href="/events">Events</a></li>
+                        <li><a href="/news">News</a></li>     
+                        {% if current_user %}
+                            <br><li><a href="/menber">MyPage</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <div class="container">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+        <footer>
+            <div class="container">
+                <p>&copy; 2025 mahoroba. All rights reserved.</p>
+            </div>
+        </footer>
+        {% block extra_js %}{% endblock %}
+    </body>
+</html>

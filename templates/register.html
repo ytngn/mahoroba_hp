@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>新規メンバー登録</h2>
+    <p>以下のフォームから、新しいメンバーアカウントを作成してください。</p>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+    <form action="/register" method="post">
+        <label for="username">ユーザー名:</label><br>
+        <input type="text" id="username" name="username" required><br><br>
+
+        <label for="password">パスワード:</label><br>
+        <input type="password" id="password" name="password" required><br><br>
+
+        <label for="confirm_password">パスワード（確認用）:</label><br>
+        <input type="password" id="confirm_password" name="confirm_password" required><br><br>
+
+        <input type="submit" value="登録">
+    </form>
+    <p>すでにアカウントをお持ちですか？ <a href="/login">こちらからログイン</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base_menber.html" %}
+
+{% block content %}
+    <h2>映画の削除</h2>
+    {% if message %}
+        <p style="color: green;">{{ message }}</p>
+    {% endif %}
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <form action="/movies/delete" method="post">
+        <label for="movie_id">映画タイトル:</label><br>
+        <select id="movie_id" name="movie_id" required>
+            {% for movie in movies %}
+                <option value="{{ movie.id }}">{{ movie.title }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <input type="submit" value="選択した映画を削除">
+    </form>
+{% endblock %}
+
+

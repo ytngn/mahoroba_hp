@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>ログイン</h2>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+     <form action="/mahologin" method="post">
+        <label for="username">ユーザー名:</label><br>
+        <input type="text" id="username" name="username" required><br><br>
+
+        <label for="password">パスワード:</label><br>
+        <input type="password" id="password" name="password" required><br><br>
+
+        <input type="submit" value="ログイン">
+    </form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>映画リスト</h2>
+    {% if movies %}
+        <ul>
+            {% for movie in movies %}
+                <li>
+                    <h3><a href="/movies/{{ movie.id }}">{{ movie.title }}</a> ({{ movie.year }})</h3>
+                    <p>監督: {{ movie.director }} / ジャンル: {{ movie.genre }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>現在登録されている映画はありません。</p>
+    {% endif %}
+    
+    {% if current_user %}
+        <div>
+            <a href="/movies/new">映画を追加/削除</a>
+        </div>
+    {% endif %}
+{% endblock %}

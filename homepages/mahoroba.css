@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol&display=swap');
+
+h1{
+    text-align: center;
+    font-family: 'Kaisei Decol';
+    font-style: italic;
+}
+
+nav{
+    text-align: center;
+}
+nav ul{
+    margin: 0;
+    padding: 0;
+}
+nav ul li{
+    list-style: none;
+    display: inline-block;
+    width: 80px; /*項目の幅*/
+}
+nav h2{
+    text-align: center;
+    font-family: serif;
+    font-style: italic;
+}
+
+main{
+    text-align: center;
+}
+main h2{
+    font-family: 'Kaisei Decol';
+}
+main p{
+    width: 80%; /*親要素の80%*/
+    max-width: 600px; /*最大幅600px*/
+    margin: 0 auto; /*中央寄せ*/
+}
+
+#none_dot{
+    padding-left:0;
+}

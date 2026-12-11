@@ -97,24 +97,24 @@ async def read_root(request: Request, current_user: Optional[User] = Depends(get
         .order_by(desc(Event.id))   #IDの降順で並び替え
         .limit(3)   #最新3件に絞り込み
     ).scalars().all()
-    return templates.TemplateResponse("index.html", {"request": request, "title": "ホーム", "events": events, "current_user": current_user})
+    return templates.TemplateResponse(request, "index.html", {"request": request, "title": "ホーム", "events": events, "current_user": current_user})
 
 # activity.htmlを返す
 @app.get("/activity", response_class=HTMLResponse)
 async def activity_page_content(request: Request, current_user: Optional[User] = Depends(get_current_user_optional)):
-    return templates.TemplateResponse("activity.html", {"request": request, "title": "活動内容", "current_user": current_user})
+    return templates.TemplateResponse(request, "activity.html", {"request": request, "title": "活動内容", "current_user": current_user})
 
 # movie.htmlを返す。database.pyから映画データをすべて取得し、movies.htmlに渡して表示
 @app.get("/movies", response_class=HTMLResponse)
 async def movies_list(request: Request, current_user: Optional[User] = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     movies = db.execute(select(Movie)).scalars().all()
-    return templates.TemplateResponse("movies.html", {"request": request, "title": "映画リスト", "movies": movies, "current_user": current_user})
+    return templates.TemplateResponse(request, "movies.html", {"request": request, "title": "映画リスト", "movies": movies, "current_user": current_user})
 
 ## 映画追加フォームのadd_movie_form.htmlを返す
 @app.get("/movies/new", response_class=HTMLResponse)
 async def add_movie_form(request: Request, db: Session = Depends(get_db)):
     movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-    return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を追加", "movies": movies})
+    return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "movies": movies})
 
 ## 映画データの追加処理
 @app.post("/movies/new", response_class=HTMLResponse)
@@ -135,11 +135,11 @@ async def create_movie(
 
         # 成功メッセージを表示するためにフォームページを再表示
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を追加", "message": f"映画 '{new_movie.title}' が正常に追加されました！", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "message": f"映画 '{new_movie.title}' が正常に追加されました！", "movies": movies})
     except Exception as e:
         db.rollback() # エラー時はロールバック
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を追加", "error": f"映画の追加中にエラーが発生しました: {e}", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "error": f"映画の追加中にエラーが発生しました: {e}", "movies": movies})
 
 ## 映画データの削除処理
 @app.post("/movies/delete", response_class=HTMLResponse)
@@ -148,17 +148,17 @@ async def delete_movie(request: Request, movie_title: str = Form(...), db: Sessi
         movie = db.execute(select(Movie).filter(Movie.title == movie_title)).scalars().first()
         if not movie:
             movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-            return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を削除", "error": "指定された映画は見つかりませんでした。", "movies": movies})
+            return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": "指定された映画は見つかりませんでした。", "movies": movies})
         db.delete(movie)
         db.commit()
 
         # 成功メッセージを表示するためにフォームページを再表示
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を削除", "message": f"映画 '{movie.title}' が正常に削除されました！", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "message": f"映画 '{movie.title}' が正常に削除されました！", "movies": movies})
     except Exception as e:
         db.rollback()
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse("add_movie_form.html", {"request": request, "title": "映画を削除", "error": f"映画の削除中にエラーが発生しました: {e}", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": f"映画の削除中にエラーが発生しました: {e}", "movies": movies})
 
 ## 特定の映画詳細ページ
 @app.get("/movies/{movie_id}", response_class=HTMLResponse)
@@ -175,18 +175,18 @@ async def movie_detail(request: Request, movie_id: int, db: Session = Depends(ge
             if review.user_id == current_user.id:
                 user_review = review
                 break
-    return templates.TemplateResponse("movie_detail.html", {"request": request, "title": movie.title, "movie": movie, "reviews": reviews, "current_user": current_user, "user_review": user_review})
+    return templates.TemplateResponse(request, "movie_detail.html", {"request": request, "title": movie.title, "movie": movie, "reviews": reviews, "current_user": current_user, "user_review": user_review})
 
 # イベント情報ページ
 @app.get("/events", response_class=HTMLResponse)
 async def events_list(request: Request, current_user: Optional[User] = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     events = db.execute(select(Event).order_by(desc(Event.id))).scalars().all()
-    return templates.TemplateResponse("events.html", {"request": request, "title": "イベント情報", "events": events, "current_user": current_user})
+    return templates.TemplateResponse(request, "events.html", {"request": request, "title": "イベント情報", "events": events, "current_user": current_user})
 
 # イベント追加フォームの表示（GET）
 @app.get("/events/new", response_class=HTMLResponse)
 async def add_event_form(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("add_event_form.html", {"request": request, "title": "イベントを追加", "current_user": current_user})
+    return templates.TemplateResponse(request, "add_event_form.html", {"request": request, "title": "イベントを追加", "current_user": current_user})
 
 # イベント追加処理（POST）
 @app.post("/events/new", response_class=HTMLResponse)
@@ -209,7 +209,7 @@ async def create_event(
         return RedirectResponse("/events", status_code=HTTP_303_SEE_OTHER)
     except Exception as e:
         db.rollback()
-        return templates.TemplateResponse("add_event_form.html", {"request": request, "title": "イベントを追加", "error": f"イベントの追加中にエラーが発生しました: {e}", "current_user": current_user})
+        return templates.TemplateResponse(request, "add_event_form.html", {"request": request, "title": "イベントを追加", "error": f"イベントの追加中にエラーが発生しました: {e}", "current_user": current_user})
 
 # イベント編集フォームの表示（GET）
 @app.get("/events/edit/{event_id}", response_class=HTMLResponse)
@@ -218,7 +218,7 @@ async def edit_event_form(request: Request, event_id: int, current_user: User = 
     if not event:
         raise HTTPException(status_code=404, detail="指定されたイベントは見つかりませんでした。")
     
-    return templates.TemplateResponse("edit_event_form.html", {
+    return templates.TemplateResponse(request, "edit_event_form.html", {
         "request": request, 
         "title": "イベントを編集", 
         "event": event, 
@@ -252,7 +252,7 @@ async def update_event(
         return RedirectResponse("/events", status_code=HTTP_303_SEE_OTHER)
     except Exception as e:
         db.rollback()
-        return templates.TemplateResponse("edit_event_form.html", {
+        return templates.TemplateResponse(request, "edit_event_form.html", {
             "request": request, 
             "title": "イベントを編集", 
             "event": event, 
@@ -264,12 +264,12 @@ async def update_event(
 @app.get("/news", response_class=HTMLResponse)
 async def news_page(request: Request, current_user: Optional[User] = Depends(get_current_user_optional), db: Session = Depends(get_db)):
     news = db.execute(select(News).order_by(desc(News.id))).scalars().all()
-    return templates.TemplateResponse("news.html", {"request": request, "title": "お知らせ", "news": news, "current_user": current_user})
+    return templates.TemplateResponse(request, "news.html", {"request": request, "title": "お知らせ", "news": news, "current_user": current_user})
 
 # お知らせ追加フォームの表示（GET）
 @app.get("/news/new", response_class=HTMLResponse)
 async def add_news_form(request: Request, current_user: User = Depends(get_current_user)):
-    return templates.TemplateResponse("add_news_form.html", {"request": request, "title": "お知らせを追加", "current_user": current_user})
+    return templates.TemplateResponse(request, "add_news_form.html", {"request": request, "title": "お知らせを追加", "current_user": current_user})
 
 # お知らせ追加処理（POST）
 @app.post("/news/new", response_class=HTMLResponse)
@@ -291,7 +291,7 @@ async def create_news(
         return RedirectResponse("/news", status_code=HTTP_303_SEE_OTHER)
     except Exception as e:
         db.rollback()
-        return templates.TemplateResponse("add_news_form.html", {"request": request, "title": "お知らせを追加", "error": f"お知らせの追加中にエラーが発生しました: {e}", "current_user": current_user})
+        return templates.TemplateResponse(request, "add_news_form.html", {"request": request, "title": "お知らせを追加", "error": f"お知らせの追加中にエラーが発生しました: {e}", "current_user": current_user})
 
 # お知らせ編集フォームの表示（GET）
 @app.get("/news/edit/{news_id}", response_class=HTMLResponse)
@@ -300,7 +300,7 @@ async def edit_news_form(request: Request, news_id: int, current_user: User = De
     if not news:
         raise HTTPException(status_code=404, detail="指定されたお知らせは見つかりませんでした。")
     
-    return templates.TemplateResponse("edit_news_form.html", {
+    return templates.TemplateResponse(request, "edit_news_form.html", {
         "request": request, 
         "title": "お知らせを編集", 
         "news": news, 
@@ -332,7 +332,7 @@ async def update_news(
         return RedirectResponse("/news", status_code=HTTP_303_SEE_OTHER)
     except Exception as e:
         db.rollback()
-        return templates.TemplateResponse("edit_news_form.html", {
+        return templates.TemplateResponse(request, "edit_news_form.html", {
             "request": request, 
             "title": "お知らせを編集", 
             "news": news, 
@@ -365,19 +365,19 @@ async def delete_news(
 # お問い合わせページ (GET: フォーム表示)
 @app.get("/contact", response_class=HTMLResponse)
 async def contact_form(request: Request, current_user: Optional[User] = Depends(get_current_user_optional)):
-    return templates.TemplateResponse("contact.html", {"request": request, "title": "お問い合わせ", "current_user": current_user})
+    return templates.TemplateResponse(request, "contact.html", {"request": request, "title": "お問い合わせ", "current_user": current_user})
 
 # お問い合わせページ (POST: フォーム送信処理)
 @app.post("/contact", response_class=HTMLResponse)
 async def submit_contact(request: Request, current_user: Optional[User] = Depends(get_current_user_optional), name: str = Form(...), email: str = Form(...), message: str = Form(...)):
     print(f"お問い合わせ受信: 名前={name}, メール={email}, メッセージ={message}")
-    return templates.TemplateResponse("contact_success.html", {"request": request, "title": "お問い合わせ完了", "name": name, "current_user": current_user})
+    return templates.TemplateResponse(request, "contact_success.html", {"request": request, "title": "お問い合わせ完了", "name": name, "current_user": current_user})
 
 # カスタムエラーハンドラ (HTTPException全般を捕捉)
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException, current_user: Optional[User] = Depends(get_current_user_optional)):
     return templates.TemplateResponse(
-        "error.html",
+        request, "error.html",
         {"request": request, "title": f"エラー {exc.status_code}", "message": exc.detail, "current_user": current_user},
         status_code=exc.status_code
     )
@@ -385,7 +385,7 @@ async def http_exception_handler(request: Request, exc: HTTPException, current_u
 # ログインページの表示（GET）
 @app.get("/mahologin", response_class=HTMLResponse)
 async def login_page(request: Request, current_user: Optional[User] = Depends(get_current_user_optional)):
-    return templates.TemplateResponse("login.html", {"request": request, "title": "ログイン", "current_user": current_user})
+    return templates.TemplateResponse(request, "login.html", {"request": request, "title": "ログイン", "current_user": current_user})
 
 # ログイン処理（POST）
 @app.post("/mahologin", response_class=HTMLResponse)
@@ -395,7 +395,7 @@ async def login_post(request: Request, current_user: Optional[User] = Depends(ge
     # ユーザーが存在しない、またはパスワードが一致しない場合
     if not user or not verify_password(password, user.hashed_password):
         return templates.TemplateResponse(
-            "login.html",
+            request, "login.html",
             {"request": request, "title": "ログイン", "error": "ユーザー名またはパスワードが正しくありません。", "current_user": current_user}
         )
     
@@ -425,14 +425,14 @@ async def logout(request: Request):
 @app.get("/menber", response_class=HTMLResponse)
 async def menber_page(request: Request, current_user: User = Depends(get_current_user)):
     return templates.TemplateResponse(
-        "menber.html", 
+        request, "menber.html", 
         {"request": request, "title": "メンバー専用ページ", "username": current_user.username, "current_user": current_user}
     )
 
 # 新規登録ページの表示
 @app.get("/register", response_class=HTMLResponse)
 async def register_page(request: Request, current_user: Optional[User] = Depends(get_current_user_optional)):
-    return templates.TemplateResponse("register.html", {"request": request, "title": "新規登録", "current_user": current_user})
+    return templates.TemplateResponse(request, "register.html", {"request": request, "title": "新規登録", "current_user": current_user})
 
 # 新規登録処理
 @app.post("/register", response_class=HTMLResponse)
@@ -446,7 +446,7 @@ async def register_post(
     # パスワードと確認用パスワードが一致するかチェック
     if password != confirm_password:
         return templates.TemplateResponse(
-            "register.html",
+            request, "register.html",
             {"request": request, "title": "新規登録", "error": "パスワードが一致しません。"}
         )
 
@@ -454,7 +454,7 @@ async def register_post(
     existing_user = db.execute(select(User).filter(User.username == username)).scalars().first()
     if existing_user:
         return templates.TemplateResponse(
-            "register.html",
+            request, "register.html",
             {"request": request, "title": "新規登録", "error": "そのユーザー名は既に使用されています。"}
         )
 
@@ -472,7 +472,7 @@ async def register_post(
     except Exception as e:
         db.rollback()
         return templates.TemplateResponse(
-            "register.html",
+            request, "register.html",
             {"request": request, "title": "新規登録", "error": f"登録中にエラーが発生しました: {e}"}
         )
 
@@ -488,7 +488,7 @@ async def review_form(request: Request, movie_id: int, current_user: User = Depe
         select(Review).filter(Review.movie_id == movie_id, Review.user_id == current_user.id)
     ).scalars().first()
     return templates.TemplateResponse(
-        "review.html",
+        request, "review.html",
         {
             "request": request,
             "title": f"{movie.title}のレビュー投稿",
@@ -513,14 +513,14 @@ async def submit_review(
         movie = db.execute(select(Movie).filter(Movie.id == movie_id)).scalars().first()
         if not movie:
             return templates.TemplateResponse(
-                "review.html",
+                request, "review.html",
                 {"request": request, "title": "レビュー投稿", "movie": None, "error": "指定された映画は見つかりませんでした。", "current_user": current_user}
             )
         
         # 評価の範囲チェック（1-5）
         if star < 1 or star > 5:
             return templates.TemplateResponse(
-                "review.html",
+                request, "review.html",
                 {"request": request, "title": f"{movie.title}のレビュー投稿", "movie": movie, "error": "評価は1から5の間で入力してください。", "current_user": current_user}
             )
         
@@ -554,7 +554,7 @@ async def submit_review(
         db.rollback()
         movie = db.execute(select(Movie).filter(Movie.id == movie_id)).scalars().first()
         return templates.TemplateResponse(
-            "review.html",
+            request, "review.html",
             {"request": request, "title": f"{movie.title if movie else '映画'}のレビュー投稿", "movie": movie, "error": f"レビューの投稿中にエラーが発生しました: {e}", "current_user": current_user}
         )
 

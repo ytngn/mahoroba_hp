@@ -1,4 +1,4 @@
-# 映画研究サークル『mahoroba』 ホームページ
+[ホーム - mahoroba.pdf](https://github.com/user-attachments/files/36278598/-.mahoroba.pdf)# 映画研究サークル『mahoroba』 ホームページ
 
 東京工科大学の映画研究サークル「mahoroba」の公式ホームページ。
 サークルの代表として、個人開発中。
@@ -6,8 +6,7 @@
 - 状態：開発中（未公開。ローカル環境で動作）
 - 技術：FastAPI（Python）／ Jinja2 ／ PostgreSQL ／ SQLAlchemy
 
-<!-- トップページ、映画の詳細・レビュー画面などのスクリーンショットをここに貼る -->
-<!-- 例：![トップページ](docs/top.png) -->
+<img width="710" height="501" alt="mahoroba_hp_top" src="https://github.com/user-attachments/assets/28dfdd38-b6bc-4da4-a72f-180982b6f64d" />
 
 ## 作った理由
 

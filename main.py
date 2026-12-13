@@ -9,9 +9,13 @@ from starlette.status import HTTP_303_SEE_OTHER   #リダイレクト時のHTTP�
 from sqlalchemy.orm import Session   #SQLAlchemyのデータベースセッションを管理するためのクラス
 from sqlalchemy import select, desc   #データベースからデータを取得するためのSQLクエリ（SELECT）を作成する関数
 from passlib.context import CryptContext   #パスワードを安全にハッシュ化・検証するためのライブラリ
+import os   #環境変数（パスワードなどの秘密情報）を読み込むためのライブラリ
+import logging   #エラーの詳細を画面ではなくログに記録するためのライブラリ
 import secrets   #セキュリティ上安全なトークン（セッションIDなど）を生成するためのライブラリ
 from database import get_db, create_db_tables, Movie, Event, User, News, Review, engine   #自作したdatabase.py からデータベース操作用の関数やモデルをインポート
 from typing import Optional
+
+logger = logging.getLogger("mahoroba")   #エラーの詳細はこのロガーでターミナルに記録する
 
 
 #---- 2.アプリケーションの初期設定 ----
@@ -78,9 +82,12 @@ def on_startup():
 
         # 管理者ユーザーの確認と作成
         existing_user = session.execute(select(User).filter(User.username == "admin")).scalars().first()
-        if not existing_user:
+        admin_password = os.environ.get("ADMIN_PASSWORD")   #管理者の初期パスワードは環境変数から読み込む
+        if not existing_user and not admin_password:
+            logger.warning("環境変数 ADMIN_PASSWORD が未設定のため、管理者ユーザーを作成しませんでした。")
+        elif not existing_user:
             print("管理者ユーザーを作成中...")
-            hashed_password = get_password_hash("password") #パスワードは自由に設定
+            hashed_password = get_password_hash(admin_password)
             admin_user = User(username="admin", hashed_password=hashed_password)
             session.add(admin_user)
             session.commit()
@@ -112,9 +119,9 @@ async def movies_list(request: Request, current_user: Optional[User] = Depends(g
 
 ## 映画追加フォームのadd_movie_form.htmlを返す
 @app.get("/movies/new", response_class=HTMLResponse)
-async def add_movie_form(request: Request, db: Session = Depends(get_db)):
+async def add_movie_form(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-    return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "movies": movies})
+    return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "movies": movies, "current_user": current_user})
 
 ## 映画データの追加処理
 @app.post("/movies/new", response_class=HTMLResponse)
@@ -125,6 +132,7 @@ async def create_movie(
     year: int = Form(...),
     genre: str = Form(...),
     synopsis: str = Form(...),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     try:
@@ -135,30 +143,32 @@ async def create_movie(
 
         # 成功メッセージを表示するためにフォームページを再表示
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "message": f"映画 '{new_movie.title}' が正常に追加されました！", "movies": movies})
-    except Exception as e:
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "message": f"映画 '{new_movie.title}' が正常に追加されました！", "movies": movies, "current_user": current_user})
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback() # エラー時はロールバック
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "error": f"映画の追加中にエラーが発生しました: {e}", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を追加", "error": "映画の追加中にエラーが発生しました。", "movies": movies, "current_user": current_user})
 
 ## 映画データの削除処理
 @app.post("/movies/delete", response_class=HTMLResponse)
-async def delete_movie(request: Request, movie_title: str = Form(...), db: Session = Depends(get_db)):
+async def delete_movie(request: Request, movie_title: str = Form(...), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     try:
         movie = db.execute(select(Movie).filter(Movie.title == movie_title)).scalars().first()
         if not movie:
             movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-            return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": "指定された映画は見つかりませんでした。", "movies": movies})
+            return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": "指定された映画は見つかりませんでした。", "movies": movies, "current_user": current_user})
         db.delete(movie)
         db.commit()
 
         # 成功メッセージを表示するためにフォームページを再表示
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "message": f"映画 '{movie.title}' が正常に削除されました！", "movies": movies})
-    except Exception as e:
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "message": f"映画 '{movie.title}' が正常に削除されました！", "movies": movies, "current_user": current_user})
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
         movies = db.execute(select(Movie).order_by(Movie.title)).scalars().all()
-        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": f"映画の削除中にエラーが発生しました: {e}", "movies": movies})
+        return templates.TemplateResponse(request, "add_movie_form.html", {"request": request, "title": "映画を削除", "error": "映画の削除中にエラーが発生しました。", "movies": movies, "current_user": current_user})
 
 ## 特定の映画詳細ページ
 @app.get("/movies/{movie_id}", response_class=HTMLResponse)
@@ -207,9 +217,10 @@ async def create_event(
         
         # イベント一覧ページにリダイレクト
         return RedirectResponse("/events", status_code=HTTP_303_SEE_OTHER)
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
-        return templates.TemplateResponse(request, "add_event_form.html", {"request": request, "title": "イベントを追加", "error": f"イベントの追加中にエラーが発生しました: {e}", "current_user": current_user})
+        return templates.TemplateResponse(request, "add_event_form.html", {"request": request, "title": "イベントを追加", "error": "イベントの追加中にエラーが発生しました。", "current_user": current_user})
 
 # イベント編集フォームの表示（GET）
 @app.get("/events/edit/{event_id}", response_class=HTMLResponse)
@@ -250,13 +261,14 @@ async def update_event(
         
         # イベント一覧ページにリダイレクト
         return RedirectResponse("/events", status_code=HTTP_303_SEE_OTHER)
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
         return templates.TemplateResponse(request, "edit_event_form.html", {
             "request": request, 
             "title": "イベントを編集", 
             "event": event, 
-            "error": f"イベントの更新中にエラーが発生しました: {e}", 
+            "error": "イベントの更新中にエラーが発生しました。", 
             "current_user": current_user
         })
 
@@ -289,9 +301,10 @@ async def create_news(
         
         # お知らせ一覧ページにリダイレクト
         return RedirectResponse("/news", status_code=HTTP_303_SEE_OTHER)
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
-        return templates.TemplateResponse(request, "add_news_form.html", {"request": request, "title": "お知らせを追加", "error": f"お知らせの追加中にエラーが発生しました: {e}", "current_user": current_user})
+        return templates.TemplateResponse(request, "add_news_form.html", {"request": request, "title": "お知らせを追加", "error": "お知らせの追加中にエラーが発生しました。", "current_user": current_user})
 
 # お知らせ編集フォームの表示（GET）
 @app.get("/news/edit/{news_id}", response_class=HTMLResponse)
@@ -330,13 +343,14 @@ async def update_news(
         
         # お知らせ一覧ページにリダイレクト
         return RedirectResponse("/news", status_code=HTTP_303_SEE_OTHER)
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
         return templates.TemplateResponse(request, "edit_news_form.html", {
             "request": request, 
             "title": "お知らせを編集", 
             "news": news, 
-            "error": f"お知らせの更新中にエラーが発生しました: {e}", 
+            "error": "お知らせの更新中にエラーが発生しました。", 
             "current_user": current_user
         })
 
@@ -358,9 +372,10 @@ async def delete_news(
         
         # お知らせ一覧ページにリダイレクト
         return RedirectResponse("/news", status_code=HTTP_303_SEE_OTHER)
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"お知らせの削除中にエラーが発生しました: {e}")
+        raise HTTPException(status_code=500, detail="お知らせの削除中にエラーが発生しました。")
 
 # お問い合わせページ (GET: フォーム表示)
 @app.get("/contact", response_class=HTMLResponse)
@@ -400,7 +415,7 @@ async def login_post(request: Request, current_user: Optional[User] = Depends(ge
         )
     
     # ログイン成功
-    response = RedirectResponse("/menber", status_code=HTTP_303_SEE_OTHER)
+    response = RedirectResponse("/member", status_code=HTTP_303_SEE_OTHER)
     
     # セッショントークンを生成し、ユーザーIDと紐付ける
     session_token = secrets.token_hex(16)
@@ -422,10 +437,10 @@ async def logout(request: Request):
     return response
 
 # メンバー専用ページの表示
-@app.get("/menber", response_class=HTMLResponse)
-async def menber_page(request: Request, current_user: User = Depends(get_current_user)):
+@app.get("/member", response_class=HTMLResponse)
+async def member_page(request: Request, current_user: User = Depends(get_current_user)):
     return templates.TemplateResponse(
-        request, "menber.html", 
+        request, "member.html", 
         {"request": request, "title": "メンバー専用ページ", "username": current_user.username, "current_user": current_user}
     )
 
@@ -441,8 +456,17 @@ async def register_post(
     username: str = Form(...),
     password: str = Form(...),
     confirm_password: str = Form(...),
+    invite_code: str = Form(...),
     db: Session = Depends(get_db),
 ):
+    # 招待コードが正しいかチェック（サークルメンバーだけが登録できるようにする）
+    expected_code = os.environ.get("MEMBER_INVITE_CODE", "")
+    if not expected_code or not secrets.compare_digest(invite_code, expected_code):
+        return templates.TemplateResponse(
+            request, "register.html",
+            {"request": request, "title": "新規登録", "error": "招待コードが正しくありません。"}
+        )
+
     # パスワードと確認用パスワードが一致するかチェック
     if password != confirm_password:
         return templates.TemplateResponse(
@@ -469,11 +493,12 @@ async def register_post(
         # 成功したらログインページにリダイレクト
         return RedirectResponse("/mahologin?message=登録が完了しました。", status_code=HTTP_303_SEE_OTHER)
 
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
         return templates.TemplateResponse(
             request, "register.html",
-            {"request": request, "title": "新規登録", "error": f"登録中にエラーが発生しました: {e}"}
+            {"request": request, "title": "新規登録", "error": "登録中にエラーが発生しました。"}
         )
 
 # レビュー投稿ページの表示（GET）
@@ -550,12 +575,13 @@ async def submit_review(
         # 映画詳細ページにリダイレクト
         return RedirectResponse(f"/movies/{movie_id}", status_code=HTTP_303_SEE_OTHER)
         
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
         movie = db.execute(select(Movie).filter(Movie.id == movie_id)).scalars().first()
         return templates.TemplateResponse(
             request, "review.html",
-            {"request": request, "title": f"{movie.title if movie else '映画'}のレビュー投稿", "movie": movie, "error": f"レビューの投稿中にエラーが発生しました: {e}", "current_user": current_user}
+            {"request": request, "title": f"{movie.title if movie else '映画'}のレビュー投稿", "movie": movie, "error": "レビューの投稿中にエラーが発生しました。", "current_user": current_user}
         )
 
 # レビュー削除処理（POST）
@@ -586,6 +612,7 @@ async def delete_review(
         # 映画詳細ページにリダイレクト
         return RedirectResponse(f"/movies/{movie_id}", status_code=HTTP_303_SEE_OTHER)
         
-    except Exception as e:
+    except Exception:
+        logger.exception("処理中にエラーが発生しました")   #詳しいエラー内容は画面に出さず、ログに残す
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"レビューの削除中にエラーが発生しました: {e}")
+        raise HTTPException(status_code=500, detail="レビューの削除中にエラーが発生しました。")

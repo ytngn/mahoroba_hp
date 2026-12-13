@@ -3,16 +3,29 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from sqlalchemy.engine import URL
+import os
+from dotenv import load_dotenv
+
+# プロジェクト直下の .env ファイルから環境変数を読み込む（すでに設定済みの環境変数は上書きしない）
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+# 必須の環境変数が設定されていない場合は、わかりやすいメッセージで起動を止める
+_missing = [name for name in ("DB_USER", "DB_PASSWORD") if not os.environ.get(name)]
+if _missing:
+    raise RuntimeError(
+        f"環境変数 {', '.join(_missing)} が設定されていません。"
+        "プロジェクト直下の .env ファイルに記入してください（.env.example を参照）。"
+    )
 
 # --- データベース接続情報 ---
 # user=your_username, password=your_password, host=localhost, port=5432, database=your_database
 DATABASE_CONFIG = {
     "drivername": "postgresql",
-    "username": "bradpitt",
-    "password": "joeblack",
-    "host": "localhost",
-    "port": 5432,
-    "database": "mahoroba_db"
+    "username": os.environ.get("DB_USER"),
+    "password": os.environ.get("DB_PASSWORD"),
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "port": int(os.environ.get("DB_PORT", 5432)),
+    "database": os.environ.get("DB_NAME", "mahoroba_db"),
 }
 
 # 接続URLの作成
